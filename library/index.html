@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Library · Nathan Langley</title>
+<meta name="description" content="The collected research papers of Nathan Langley.">
+<meta name="theme-color" content="#1d1410">
+<meta property="og:title" content="Nathan Langley's library">
+<meta property="og:description" content="Collected research papers. Take one off the shelf and read it.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pdfjs/pdf_viewer.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:#1d1410}
+body{font-family:"EB Garamond",Georgia,serif;color:#e9dcc3;min-height:100vh;
+ background:radial-gradient(120% 60vh at 50% 0,rgba(255,196,120,.13),transparent 70%),linear-gradient(90deg,#1a110d,#251812 12%,#251812 88%,#1a110d);background-attachment:scroll}
+body.reading{overflow:hidden}
+header{padding:calc(env(safe-area-inset-top) + 38px) 20px 26px;text-align:center}
+h1{font-weight:500;font-size:clamp(30px,7vw,46px);letter-spacing:.01em;line-height:1.1}
+header a{display:inline-block;color:#b79f7c;text-decoration:none;font-size:17px;margin-top:8px}
+main{max-width:980px;margin:0 auto;padding:0 14px calc(env(safe-area-inset-bottom) + 70px)}
+.case{margin-bottom:34px}
+h2{font-weight:500;font-size:19px;color:#cdb68f;padding:0 6px 10px}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:0;padding:0 8px;position:relative}
+/* every line of books stands on its own board */
+.line{display:flex;align-items:flex-end;gap:2px;width:100%;padding:18px 8px 0;position:relative;background:linear-gradient(#120b08,#1c120d 70%,#0f0906);box-shadow:inset 0 14px 22px -8px #000,inset 10px 0 14px -8px #000,inset -10px 0 14px -8px #000}
+.line::after{content:"";position:absolute;left:-8px;right:-8px;bottom:-15px;height:15px;background:linear-gradient(#7a5233,#5d3b24 35%,#3c2415);box-shadow:0 9px 14px -4px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,220,170,.28);border-radius:1px}
+.line+.line{margin-top:15px}
+.book{appearance:none;border:0;cursor:pointer;flex:none;position:relative;height:var(--h);width:var(--w);border-radius:3px 3px 1px 1px;color:var(--ink);font:500 var(--f,14.5px)/1.14 "EB Garamond",Georgia,serif;
+ background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.13) 16%,rgba(255,255,255,.03) 38%,rgba(0,0,0,.06) 70%,rgba(0,0,0,.45)),var(--c);
+ box-shadow:0 0 5px rgba(0,0,0,.55);transition:transform .22s cubic-bezier(.2,.8,.3,1);touch-action:manipulation}
+.book::before,.book::after{content:"";position:absolute;left:0;right:0;height:5px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);opacity:.5}
+.book::before{top:11px}.book::after{bottom:11px}
+.book span{position:absolute;inset:23px 0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance}
+@media(hover:hover){.book:hover{transform:translateY(-12px)}}
+.book:active{transform:translateY(-12px)}
+.book:focus-visible{outline:2px solid #ffd79a;outline-offset:2px}
+.book.out{visibility:hidden}
+noscript ul{list-style:none;padding:20px}noscript a{color:#e9dcc3}
+/* the book that leaves the shelf */
+#stage{position:fixed;inset:0;z-index:20;pointer-events:none;perspective:1500px;visibility:hidden}
+#stage.on{visibility:visible;pointer-events:auto}
+#dim{position:absolute;inset:0;background:#0d0806;opacity:0;transition:opacity .5s}
+#stage.on #dim.on{opacity:.82}
+#fly{position:absolute;left:0;top:0;transform-style:preserve-3d;transform-origin:0 0;will-change:transform}
+#fly>div{position:absolute;top:0;left:0;height:100%;backface-visibility:hidden}
+#fs{background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,255,255,.12) 20%,rgba(0,0,0,.35)),var(--c)}
+#fp{background:#fbfaf6;transform:rotateY(90deg);transform-origin:0 0;border-radius:0 3px 3px 0}
+#fc{background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.1) 5%,transparent 9%),var(--c);color:var(--ink);transform-origin:0 0;border-radius:0 4px 4px 0;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+#fc::before{content:"";position:absolute;inset:4% 5% 4% 9%;border:1px solid var(--ink);opacity:.45}
+#fc b{font-weight:500;line-height:1.16;text-wrap:balance}#fc i{font-style:normal;opacity:.85}
+/* reader */
+#reader{position:fixed;inset:0;z-index:30;background:#dcd8cf;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
+#reader.on{opacity:1;visibility:visible;transition:opacity .28s}
+#bar{position:absolute;z-index:2;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 48px);padding:env(safe-area-inset-top) 6px 0;display:flex;justify-content:space-between;align-items:center;background:#1d1410}
+#bar button,#bar a{appearance:none;background:none;border:0;color:#e9dcc3;font:500 18px "EB Garamond",Georgia,serif;text-decoration:none;padding:12px 14px;cursor:pointer}
+#view{position:absolute;top:calc(env(safe-area-inset-top) + 48px);left:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.pdfViewer{padding:8px 0 calc(env(safe-area-inset-bottom) + 24px)}
+.pdfViewer .page{border:0!important;margin:0 auto 10px!important;box-shadow:0 1px 6px rgba(0,0,0,.28)}
+.pdfViewer .page::after,.pdfViewer .page.loadingIcon::after{background:none!important}
+#msg{position:absolute;top:45%;left:0;right:0;text-align:center;color:#5c5346;font-size:18px;padding:0 24px}#msg a{color:#21618c}
+@media(prefers-reduced-motion:reduce){.book{transition:none}#dim{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Library</h1><a href="https://nathanlangley.dev">Nathan Langley</a></header>
+<main id="shelves"><noscript><ul><li><a href="papers/written-weights.pdf">Predicting Neural Network Failure Thresholds from Weight Generation Code in Length Generalization Tasks</a></li><li><a href="papers/named-not-learned.pdf">Function Name Compliance Accounts for Most of the Gain from a Rank-One Weight Edit on MBPP+</a></li><li><a href="papers/inside-or-beside.pdf">Comparing Textual and Internal Signals for Variable Lookup and Arithmetic in Small Language Models</a></li><li><a href="papers/cannot-say.pdf">A Discrepancy Between Predicted and Self-Reported Next-Character Probabilities in Qwen2.5-3B-Instruct</a></li><li><a href="papers/persona-or-assistant.pdf">Verbal Hedging Varies Little with Answer Confidence in a Persona-Trained Language Model</a></li><li><a href="papers/hidden-thought.pdf">Privacy and Accuracy in Sentiment Monitoring with Language Model Activations</a></li><li><a href="papers/model-or-text.pdf">Cross-Model Probing Helps Separate Prompt Information from Model-Specific Signals in Language Model Activations</a></li><li><a href="papers/left-running.pdf">Hidden-State Dynamics and Token Emission in a Language Model Under Recurrent Feedback</a></li><li><a href="papers/weights-only-repair.pdf">Block Ablation and Weight Rescaling for Recovery from Weight Corruption in Language Models</a></li><li><a href="papers/grokking-repeats.pdf">Separating the Effects of Weight Decay and Gradient Filtering on Grokking in Modular Multiplication</a></li><li><a href="papers/big-model-small-card.pdf">Reducing Disk I/O in Desktop Language Model Inference Through Page Cache Management</a></li><li><a href="papers/same-score.pdf">Detecting Changes in Language Model Performance with an Item-Level Permutation Test</a></li><li><a href="papers/question-selection.pdf">Selection Bias in Performance Gaps on Abbreviated Language Model Benchmarks</a></li><li><a href="papers/judge-knows.pdf">Recognition of Hidden Instructions and Sensitivity to Labels in Language Model Judges</a></li><li><a href="papers/step-checker.pdf">Limits of Arithmetic Verification for Locating the First Reasoning Error in ProcessBench</a></li><li><a href="papers/told-wrong.pdf">Unverified Test Failure Reports Can Increase Both Repairs and Regressions in Model-Generated Code</a></li><li><a href="papers/says-done.pdf">Predicting Patch Acceptance from Agent-Written Tests That Distinguish Faulty and Repaired Code</a></li><li><a href="papers/self-made-tests.pdf">Rule Induction Programs Score Higher on AI-Generated Tests Than on Human-Authored Collections</a></li><li><a href="papers/built-by-pieces.pdf">Recombining Functions from Failed Programs Recovers Much of the Benefit of Sequential Code Generation</a></li><li><a href="papers/chalice.pdf">Textual Cues and Training Exposure in Membership Inference for Source Code</a></li><li><a href="papers/one-reply-or-many.pdf">Longer Exchanges Improve Detection of GPT-4o in Paired Conversations</a></li><li><a href="papers/reading-less.pdf">Token Costs and Answer Accuracy Across Document Representations and Retrieval Methods for Language Models</a></li><li><a href="papers/gpu-count.pdf">Sampling Bias in Estimates of Cloud GPU Counts from Public Test Logs</a></li><li><a href="papers/who-was-driving.pdf">Limits of Inferring User Direction from AI Agent Activity Logs</a></li><li><a href="papers/note-drift.pdf">How Language Model Agents Revise and Recover Instructions Across Sessions</a></li><li><a href="papers/small-guards.pdf">Evaluating Rule-Based Safeguards for Automated Actions Across Four Tasks</a></li><li><a href="papers/shared-signal.pdf">Shared Training Incentives Promote Communication Between Unfamiliar Agents</a></li><li><a href="papers/blame-the-world.pdf">Action Representation, Food Demand, and Cooking Behavior in a Simulated Economy</a></li><li><a href="papers/phone-front.pdf">Local Request Routing and Response Latency in a Mobile Interface for AI Agents</a></li><li><a href="papers/robot-playtesters.pdf">Random Play Outperforms a Fitted Model in Predicting Puzzle Difficulty for a Heuristic Solver</a></li><li><a href="papers/games-without-a-team.pdf">Visual Quality as a Barrier to Release in AI-Assisted Development of Eight Mobile Games</a></li><li><a href="papers/five-markers.pdf">Sensitivity of Five Proposed Markers of Consciousness to Weight Shuffling in Neural Networks</a></li><li><a href="papers/one-life.pdf">Outcome Encoding Precedes the Use of Feedback in Neural Networks Learning a Two-Choice Task</a></li><li><a href="papers/growing-brain.pdf">The Value of Reversible Neural Growth Under Seasonal Variation in Memory Demand</a></li><li><a href="papers/fruit-fly.pdf">Sparse Activity Raises the Learning Rate Threshold for Catastrophic Forgetting in Sequential Classification</a></li><li><a href="papers/wiring-or-strengths.pdf">Population-Level Agreement Can Mask Errors in Single-Neuron Responses in Connectome-Based Models</a></li><li><a href="papers/dust-light.pdf">The Fractional Contribution of an Obscured Star to Dust Heating Peaks at Intermediate Optical Depths</a></li><li><a href="papers/cosmic-grid.pdf">Constraints on Cubic Lattice Models of Space from Cosmic Ray Arrival Directions</a></li><li><a href="papers/earthquake-forecast.pdf">Forecasting Large Events from Quasiperiodic Recurrence in the Olami–Feder–Christensen Model</a></li><li><a href="papers/sandpile-studies.pdf">Boundary Orientation Influences Avalanche Confinement in a Slope-Driven Sandpile on a Square Lattice</a></li><li><a href="papers/flock-steering.pdf">Guide Proportion and Turning Time in Simulated Flocks Under Varying Noise Levels</a></li><li><a href="papers/ring-ahead.pdf">Forward Displacement of a Predator Ring Disrupts Directional Alignment in Simulated Flocks</a></li><li><a href="papers/shared-defence.pdf">Collective Escape Can Spread Despite Higher Group Predation Risk in Simulated Flocks</a></li><li><a href="papers/erdos-835.pdf">Disjoint Fano Planes and Rainbow Colorings of k-Subsets in Erdős Problem 835</a></li><li><a href="papers/newton.pdf">Predicting Textual Substitutions and Revision Order in Isaac Newton’s Manuscripts</a></li><li><a href="papers/recipes-from-hits.pdf">Predicting Click-Through Rates Within and Across Stories Using Randomized Headline Experiments at Upworthy</a></li><li><a href="papers/older-prices.pdf">Two Market Downturns Account for the Gains of a Moving Average Strategy over Buy and Hold</a></li><li><a href="papers/read-in-a-day.pdf">Inclusion Criteria and Estimates from Public Web Data Across Eight Case Studies</a></li><li><a href="papers/another-question.pdf">Measurement Validity and the Choice of Checks in Seven Computational Case Studies</a></li><li><a href="papers/small-devices.pdf">Empirical Evaluation of Five Computational Prototypes in Games, Sensing, and Equation Solving</a></li></ul></noscript></main>
+<div id="stage" aria-hidden="true"><div id="dim"></div><div id="fly"><div id="fp"></div><div id="fs"></div><div id="fc"><b></b><i>Nathan Langley</i></div></div></div>
+<div id="reader" role="dialog" aria-label="Paper"><div id="bar"><button id="back">‹ Library</button><a id="raw" target="_blank" rel="noopener">PDF</a></div><div id="view"><div class="pdfViewer"></div></div><div id="msg"></div></div>
+<script type="module">
+import shelves from './books.js';
+const $=s=>document.querySelector(s), INK='#ecdcb6', DARK='#2b1d12';
+// cloth colours, one family per shelf
+const CLOTH=[['#1f3a4d','#27506a','#18303f','#35586a','#223f5e'],['#5b1f1f','#742b26','#48191c','#80392c','#5e2430'],['#2c4632','#395a3c','#213728','#4b6443','#2f4f45'],['#4a2f55','#5c3c62','#3a2546','#6b4a66','#46345f'],['#8a6328','#6f4d20','#9b7436','#5e4320','#7d5a2c'],['#3d3a36','#56504a','#2d2b29','#66594a','#48433a']];
+const all=new Map(), main=$('#shelves'); let H=0;
+const rnd=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return((h>>>0)%1000)/1000};
+function layout(){
+ const W=Math.min(main.clientWidth-28,952); if(W===H)return; H=W; main.querySelectorAll('.case').forEach(e=>e.remove());
+ const phone=W<560,q=phone?1:1.2;main.style.setProperty('--f',14.5*q+'px');
+ shelves.forEach((s,si)=>{
+  const c=document.createElement('section');c.className='case';c.innerHTML='<h2></h2>';c.firstChild.textContent=s.shelf;
+  const L=[];let line=[],w=0;
+  s.books.forEach((b,i)=>{const h=Math.round((phone?282:350)+rnd(b.id)*34);const lines=Math.max(1,Math.ceil(b.t.length*6.75*q/(h-52)));
+   const bw=Math.max(lines*16.8*q+15,(22+b.n*2.1)*q)|0; const o={...b,h,w:bw,c:CLOTH[si][(i*2+(i/5|0))%5]};all.set(b.id,o);
+   if(w+bw+2>W-16){L.push(line);line=[];w=0}line.push(o);w+=bw+2});L.push(line);
+  for(const ln of L){const r=document.createElement('div');r.className='line';
+   for(const o of ln){const e=document.createElement('button');e.className='book';e.dataset.id=o.id;e.style.cssText=`--h:${o.h}px;--w:${o.w}px;--c:${o.c};--ink:${INK}`;const t=document.createElement('span');t.textContent=o.t;e.append(t);e.setAttribute('aria-label',o.t);r.append(e);o.el=e}
+   c.append(r)}
+  main.append(c)});
+}
+layout();addEventListener('resize',layout);
+main.addEventListener('click',e=>{const b=e.target.closest('.book');if(b){from=b.dataset.id;location.hash=from}});
+let from=null,cur=null,lib,V,task,doc,busy=Promise.resolve();
+const getLib=()=>lib??=(async()=>{const p=await import('./pdfjs/pdf.min.mjs');globalThis.pdfjsLib=p;p.GlobalWorkerOptions.workerSrc=new URL('./pdfjs/pdf.worker.min.mjs',location.href).href;const v=await import('./pdfjs/pdf_viewer.mjs');
+ const eventBus=new v.EventBus(),link=new v.PDFLinkService({eventBus,externalLinkTarget:2});V={v,eventBus,link};V.viewer=new v.PDFViewer({container:$('#view'),eventBus,linkService:link,removePageBorders:true,annotationMode:1});link.setViewer(V.viewer);
+ eventBus.on('pagesinit',()=>fit());return p})();
+function fit(){if(!V?.viewer.pdfDocument)return;const w=$('#view').clientWidth;V.viewer.currentScaleValue=w<900?'page-width':String(Math.min(1.55,(w-60)/612/1.3333))}
+let rw=0;addEventListener('resize',()=>{const w=innerWidth;if(cur&&w!==rw){rw=w;fit()}});
+const anim=(el,k,o)=>el.animate(k,{fill:'forwards',...o}).finished;
+async function takeOut(o){
+ const r=o.el.getBoundingClientRect(),st=$('#stage'),fl=$('#fly'),vw=innerWidth,vh=innerHeight;
+ const ch=Math.min(vh*.62,vw*.74*1.36,560),k=ch/r.height,cw=ch/1.36,sw=r.width; const cover0=cw/k;
+ fl.getAnimations({subtree:true}).forEach(a=>a.cancel());
+ st.style.setProperty('--c',o.c);st.style.setProperty('--ink',INK);fl.style.width=sw+'px';fl.style.height=r.height+'px';
+ $('#fs').style.width=sw+'px';for(const i of['#fc','#fp']){$(i).style.width=cover0+'px';$(i).style.left=sw+'px'}
+ $('#fc b').textContent=o.t;$('#fc b').style.fontSize=Math.max(11,cover0*.088)+'px';$('#fc i').style.fontSize=cover0*.062+'px';
+ $('#fc').style.transform='rotateY(90deg)';$('#fc').style.padding=`${cover0*.15}px ${cover0*.11}px ${cover0*.13}px ${cover0*.15}px`;
+ st.classList.add('on');o.el.classList.add('out');requestAnimationFrame(()=>$('#dim').classList.add('on'));
+ const X=(vw-cw)/2,Y=(vh-ch)/2;
+ // up off the shelf, then turn from the spine to the cover
+ await anim(fl,[{transform:`translate3d(${r.left}px,${r.top}px,0)`},{transform:`translate3d(${r.left}px,${r.top-26}px,60px)`,offset:.28,easing:'cubic-bezier(.5,0,.2,1)'},{transform:`translate3d(${X}px,${Y}px,0) scale(${k}) translateX(${-sw}px) translateX(${sw}px) rotateY(-90deg) translateX(${-sw}px)`}],{duration:780});
+ anim($('#fc'),[{transform:'rotateY(90deg)'},{transform:'rotateY(-28deg)'}],{duration:420,delay:120,easing:'cubic-bezier(.4,0,.5,1)'});
+ await new Promise(f=>setTimeout(f,430));
+}
+async function open(id,fly){
+ const o=all.get(id);if(!o)return;cur=id;document.body.classList.add('reading');document.title=o.t+' · Nathan Langley';
+ const url=`papers/${id}.pdf?v=${o.v}`;$('#raw').href=`papers/${id}.pdf`;$('#msg').textContent='';
+ const load=getLib().then(async p=>{task=p.getDocument({url,standardFontDataUrl:'pdfjs/standard_fonts/',wasmUrl:'pdfjs/wasm/'});return task.promise});load.catch(()=>{});
+ if(fly&&!matchMedia('(prefers-reduced-motion:reduce)').matches)await takeOut(o);
+ if(cur!==id)return;rw=innerWidth;$('#view').scrollTop=0;$('#reader').classList.add('on');
+ try{const d=await load;if(cur!==id){d.loadingTask.destroy();return}doc=d;V.viewer.setDocument(d);V.link.setDocument(d,null)}
+ catch(e){if(cur===id){$('#msg').innerHTML='This one did not open here. <a></a>';const a=$('#msg a');a.href=`papers/${id}.pdf`;a.textContent='Open the PDF'}}
+ setTimeout(()=>{$('#stage').classList.remove('on');$('#dim').classList.remove('on')},300);
+}
+function close(){
+ if(!cur)return;const o=all.get(cur);cur=null;document.title='Library · Nathan Langley';document.body.classList.remove('reading');$('#reader').classList.remove('on');$('#stage').classList.remove('on');$('#dim').classList.remove('on');
+ setTimeout(()=>{if(!cur&&V){V.viewer.setDocument(null);V.link.setDocument(null);doc?.loadingTask.destroy();doc=null}},300);
+ main.querySelectorAll('.out').forEach(e=>{e.classList.remove('out');e.animate([{transform:'translateY(-34px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,0,.2,1)'})});
+}
+function route(){const id=location.hash.slice(1);if(id&&all.has(id)){if(cur&&cur!==id)close();open(id,from===id)}else close();from=from===id?'here':null}
+let came=false;addEventListener('hashchange',()=>{came=true;route()});
+const back=()=>{came?history.back():(history.replaceState(null,'',location.pathname),close())};
+$('#back').onclick=back;addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)back()});
+route();(window.requestIdleCallback||(f=>setTimeout(f,900)))(()=>getLib());
+</script>
+</body>
+</html>
